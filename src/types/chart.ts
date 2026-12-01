@@ -1,3 +1,4 @@
+
 export interface LoggerReading {
   createdAt: number;
   data1: number;
@@ -33,12 +34,30 @@ export interface ChartDataMetadata {
   originalPoints: number;
   resultingPoints: number;
   reductionPercentage: number;
-};
+}
 
+// New API graph structure
+export interface LoggerGraph {
+  id: string;
+  name: string;
+  fields: string[];
+  readings: LoggerReading[];
+}
+
+// Complete API response
+export interface LoggerGraphResponse {
+  success: boolean;
+  graphs: LoggerGraph[];
+  measurements: LoggerMeasurement[];
+  metadata?: ChartDataMetadata;
+  thresholdValues?: number[] | null;
+}
+
+// Data structure expected by the existing ChartContainer
 export interface LoggerChartResponse {
   success: boolean;
   readings: LoggerReading[];
   measurements: LoggerMeasurement[];
-  metadata: ChartDataMetadata;
-  thresholdValues?: [number, number] | null;
+  metadata?: ChartDataMetadata;
+  thresholdValues?: number[] | null;
 }

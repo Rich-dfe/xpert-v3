@@ -148,7 +148,7 @@ export default function LoggerChart({ data, sensorId,colors = {
 
       // Add PAR threshold lines when available
     
-...(data.thresholdValues && {
+...(data.thresholdValues && data.thresholdValues.length >= 2 && {
   markLine: {
     silent: true,
     symbol: ["none", "none"],

@@ -11,10 +11,7 @@ import { ChartFormValues } from "@/schemas/chartFormSchema";
 import { LoggerChartResponse } from "@/types/chart";
 import { Spinner } from "@/components/ui/spinner";
 
-const loggerColors: Record<
-  number,
-  { channel1: string; channel2?: string }
-> = {
+const loggerColors: Record<number, { channel1: string; channel2?: string }> = {
   4131: {
     channel1: "#25a2eb",
     channel2: "#dc5d26",
@@ -38,7 +35,7 @@ const loggerColors: Record<
   4294: {
     channel1: "#dc9d26",
     channel2: "#dc5d26",
-  }
+  },
 };
 
 const defaultColors = {
@@ -71,30 +68,47 @@ export default function ChartsPage() {
     dateRange?.end,
   );
 
-  const currentLoggerType = chartData?.readings?.[0]?.type;
-  console.log('CURRENT TYPE', currentLoggerType);
-  console.log('SELECTED TYPE', loggerTypeId);
+  //const currentLoggerType = chartData?.readings?.[0]?.type;
+  const currentLoggerType = loggerTypeId ?? 0;
+
+  // Select the appropriate graph for simple dual-reading loggers.
+  const selectedGraph = chartData?.graphs?.[0];
+
+  const allReadings = selectedGraph?.readings ?? [];
+
+  const adaptedChartData: LoggerChartResponse | undefined = chartData
+    ? {
+        success: chartData.success,
+        readings: allReadings,
+        measurements: chartData.measurements,
+        thresholdValues: chartData.thresholdValues,
+        metadata: chartData.metadata,
+      }
+    : undefined;
+
+  console.log("CURRENT TYPE", currentLoggerType);
+  console.log("SELECTED TYPE", loggerTypeId);
   const colors = loggerColors[currentLoggerType ?? 0] ?? defaultColors;
 
   //Determine which chart to use based on the logger type.
   const chartComponents = {
-  4131: ChartContainer,
-  4132: ChartContainer,
-  4137: ChartContainerRainGauge,
-  4161: ChartContainer,
-  4181: ChartContainer,
-  4294: ChartContainerWiper,
-};
+    4131: ChartContainer,
+    4132: ChartContainer,
+    4137: ChartContainerRainGauge,
+    4161: ChartContainer,
+    4181: ChartContainer,
+    4294: ChartContainerWiper,
+  };
 
-const ActiveChartContainer =
-  chartComponents[currentLoggerType as keyof typeof chartComponents] ??
-  ChartContainer;
+  const ActiveChartContainer =
+    chartComponents[currentLoggerType as keyof typeof chartComponents] ??
+    ChartContainer;
 
-  const availableSensors = chartData?.readings?.length
-    ? [4131,4132,4137,4161,4181,4294].includes(chartData.readings[0].type)
+  const availableSensors = allReadings.length
+    ? [4131, 4132, 4137, 4161, 4181, 4294].includes(currentLoggerType)
       ? [sensors[0]]
       : sensors.filter((sensor) =>
-          chartData.readings.some((reading) => {
+          allReadings.some((reading) => {
             const channel1Value =
               reading[sensor.channel1 as keyof typeof reading];
 
@@ -125,7 +139,11 @@ const ActiveChartContainer =
     <div>
       <h1>Charts</h1>
       <ChartForm onSubmit={handleFormSubmit} />
-      {isLoading && <p>Loading chart data... <Spinner /></p>}
+      {isLoading && (
+        <p>
+          Loading chart data... <Spinner />
+        </p>
+      )}
 
       {isError && (
         <p className="text-red-500">
@@ -135,10 +153,13 @@ const ActiveChartContainer =
       <div className="space-y-6">
         {availableSensors.map((sensor) => (
           <div key={sensor.id}>
-            
             <h2 className="mb-2 text-lg font-semibold">Sensor {sensor.id}</h2>
 
-            <ActiveChartContainer data={chartData} sensorId={sensor.id} colors={colors} />
+            <ActiveChartContainer
+              data={adaptedChartData}
+              sensorId={sensor.id}
+              colors={colors}
+            />
           </div>
         ))}
       </div>
