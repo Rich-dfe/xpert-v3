@@ -1,12 +1,14 @@
 "use client";
 
 import ReactECharts from "echarts-for-react";
-import { LoggerChartResponse } from "@/types/chart";
+import { LoggerGraph,LoggerMeasurement } from "@/types/chart";
 import { exportCSV } from "@/lib/exportCsv";
 import { useApplicationContext } from "@/context/ApplicationContext";
 
 interface LoggerChartProps {
-  data?: LoggerChartResponse;
+  data?: LoggerGraph;
+  measurements: LoggerMeasurement[];
+  thresholdValues?: number[] | null;
   sensorId: number;
   colors?: {
     channel1: string;
@@ -26,7 +28,7 @@ export const sensors = [
 const STANDARD_LOGGER_TYPES = [4131,4132,4137,4161,4181,4294];
 
 function hasSensorReadings(
-  readings: LoggerChartResponse["readings"],
+  readings: LoggerGraph["readings"],
   sensor: (typeof sensors)[number],
 ) {
   return readings.some((reading) => {
@@ -40,7 +42,7 @@ function hasSensorReadings(
   });
 }
 
-export default function LoggerChart({ data, sensorId,colors = {
+export default function LoggerChart({ data,measurements, thresholdValues, sensorId,colors = {
     channel1: "#2563eb",
     channel2: "#dc2626",
   }, }: LoggerChartProps) {
@@ -64,7 +66,7 @@ export default function LoggerChart({ data, sensorId,colors = {
     return <div>Invalid sensor selection.</div>;
   }
 
-  if (!data?.readings?.length || !data?.measurements?.length) {
+  if (!data?.readings?.length || !measurements?.length) {
     return (
       <div className="w-full rounded-lg border bg-card p-4">
         No logger readings available.
@@ -76,12 +78,12 @@ export default function LoggerChart({ data, sensorId,colors = {
   const dataPointCount = data?.readings?.length ?? 0;
 
   // Get measurement information for the selected sensor.
-  const primaryMeasurement = data.measurements.find(
+  const primaryMeasurement = measurements.find(
     (measurement) => measurement.field === channel1,
   );
 
   const secondaryMeasurement = sensor.channel2
-    ? data.measurements.find((measurement) => measurement.field === channel2)
+    ? measurements.find((measurement) => measurement.field === channel2)
     : undefined;
 
   ///////////////////////////////////////////////
@@ -148,7 +150,7 @@ export default function LoggerChart({ data, sensorId,colors = {
 
       // Add PAR threshold lines when available
     
-...(data.thresholdValues && data.thresholdValues.length >= 2 && {
+...(thresholdValues && thresholdValues.length >= 2 && {
   markLine: {
     silent: true,
     symbol: ["none", "none"],
@@ -156,7 +158,7 @@ export default function LoggerChart({ data, sensorId,colors = {
     data: [
       {
         name: "Saturation",
-        yAxis: data.thresholdValues[0],
+        yAxis: thresholdValues[0],
         lineStyle: {
           color: "#dc2626",
           type: "solid",
@@ -170,7 +172,7 @@ export default function LoggerChart({ data, sensorId,colors = {
       },
       {
         name: "Pre-saturation",
-        yAxis: data.thresholdValues[1],
+        yAxis: thresholdValues[1],
         lineStyle: {
           color: "#f59e0b",
           type: "dashed",

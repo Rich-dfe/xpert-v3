@@ -5,10 +5,10 @@ import { useApplicationContext } from "@/context/ApplicationContext";
 import ChartForm from "@/components/built-forms/ChartForm";
 import ChartContainer, { sensors } from "@/components/ChartContainer";
 import ChartContainerRainGauge from "@/components/ChartContainerRainGauge";
-import ChartContainerWiper from "@/components/ChartContainerWiper";
+//import ChartContainerWiper from "@/components/ChartContainerWiper";
 import { useFetchPrimaryChartData } from "@/hooks/useData";
 import { ChartFormValues } from "@/schemas/chartFormSchema";
-import { LoggerChartResponse } from "@/types/chart";
+import { LoggerGraph } from "@/types/chart";
 import { Spinner } from "@/components/ui/spinner";
 
 const loggerColors: Record<number, { channel1: string; channel2?: string }> = {
@@ -72,22 +72,16 @@ export default function ChartsPage() {
   const currentLoggerType = loggerTypeId ?? 0;
 
   // Select the appropriate graph for simple dual-reading loggers.
-  const selectedGraph = chartData?.graphs?.[0];
+  const selectedGraph: LoggerGraph | undefined = chartData?.graphs?.[0];
 
   const allReadings = selectedGraph?.readings ?? [];
 
-  const adaptedChartData: LoggerChartResponse | undefined = chartData
-    ? {
-        success: chartData.success,
-        readings: allReadings,
-        measurements: chartData.measurements,
-        thresholdValues: chartData.thresholdValues,
-        metadata: chartData.metadata,
-      }
-    : undefined;
+  const measurements = chartData?.measurements ?? [];
 
-  console.log("CURRENT TYPE", currentLoggerType);
-  console.log("SELECTED TYPE", loggerTypeId);
+  const thresholdValues = chartData?.thresholdValues;
+
+  //console.log("CURRENT TYPE", currentLoggerType);
+  //console.log("SELECTED TYPE", loggerTypeId);
   const colors = loggerColors[currentLoggerType ?? 0] ?? defaultColors;
 
   //Determine which chart to use based on the logger type.
@@ -97,12 +91,8 @@ export default function ChartsPage() {
     4137: ChartContainerRainGauge,
     4161: ChartContainer,
     4181: ChartContainer,
-    4294: ChartContainerWiper,
+    //4294: ChartContainerWiper,
   };
-
-  const ActiveChartContainer =
-    chartComponents[currentLoggerType as keyof typeof chartComponents] ??
-    ChartContainer;
 
   const availableSensors = allReadings.length
     ? [4131, 4132, 4137, 4161, 4181, 4294].includes(currentLoggerType)
@@ -151,17 +141,32 @@ export default function ChartsPage() {
         </p>
       )}
       <div className="space-y-6">
-        {availableSensors.map((sensor) => (
-          <div key={sensor.id}>
-            <h2 className="mb-2 text-lg font-semibold">Sensor {sensor.id}</h2>
+        {currentLoggerType === 4137 ? (
+          <ChartContainerRainGauge
+            eventGraph={chartData?.graphs?.find(
+              (graph) => graph.id === "event",
+            )}
+            timedGraph={chartData?.graphs?.find(
+              (graph) => graph.id === "timed",
+            )}
+            measurements={measurements}
+            colors={colors}
+          />
+        ) : (
+          availableSensors.map((sensor) => (
+            <div key={sensor.id}>
+              <h2 className="mb-2 text-lg font-semibold">Sensor {sensor.id}</h2>
 
-            <ActiveChartContainer
-              data={adaptedChartData}
-              sensorId={sensor.id}
-              colors={colors}
-            />
-          </div>
-        ))}
+              <ChartContainer
+                data={selectedGraph}
+                measurements={measurements}
+                thresholdValues={thresholdValues}
+                sensorId={sensor.id}
+                colors={colors}
+              />
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

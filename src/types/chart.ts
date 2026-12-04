@@ -52,12 +52,3 @@ export interface LoggerGraphResponse {
   metadata?: ChartDataMetadata;
   thresholdValues?: number[] | null;
 }
-
-// Data structure expected by the existing ChartContainer
-export interface LoggerChartResponse {
-  success: boolean;
-  readings: LoggerReading[];
-  measurements: LoggerMeasurement[];
-  metadata?: ChartDataMetadata;
-  thresholdValues?: number[] | null;
-}

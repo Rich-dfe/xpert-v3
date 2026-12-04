@@ -1,6 +1,6 @@
 "use client";
 import { useApplicationContext } from "@/context/ApplicationContext";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -26,6 +26,8 @@ import { Input } from "../ui/input";
 import { Button } from "@/components/ui/button";
 
 export default function LoggerConfigSettingsForm() {
+  const [timezone, setTimezone] = useState("Pacific/Auckland");
+
   const {
     selectedLoggerId,
     selectedLoggerUid,
@@ -105,7 +107,7 @@ export default function LoggerConfigSettingsForm() {
   const continuousLoggingState = form.watch("continuousLogging");
   const loggingIntervalValue = form.watch("loggingInterval");
   const continuousLoggingAllowed = loggingIntervalValue >= 60;
-  
+
   // useEffect(() => {
   //   if (fetchData) {
   //     console.log("Fetched config data", fetchData);
@@ -128,7 +130,7 @@ export default function LoggerConfigSettingsForm() {
           data.stopDate === 0 ? undefined : new Date(data.stopDate * 1000),
         loggerNotes: data.loggerNotes === null ? "" : data.loggerNotes,
         loggingInterval: data.loggingInterval,
-        timezone: String(Number(data.timezone)),
+        timezone: data.timezone,
         applyToGroup: false,
         loggerName: data.loggerName,
       });
@@ -299,109 +301,153 @@ export default function LoggerConfigSettingsForm() {
           error={form.formState.errors.timezone?.message}
           placeholder="Please Select"
           options={[
+            { value: "Etc/GMT+12", label: "UTC-12:00 (Baker Island)" },
             {
-              value: "0",
-              label: "UTC",
+              value: "Pacific/Pago_Pago",
+              label: "UTC-11:00 (Pago Pago, Samoa)",
             },
             {
-              value: "1",
-              label: "UTC+1.00",
+              value: "Pacific/Honolulu",
+              label: "UTC-10:00 (Honolulu, Hawaii)",
             },
             {
-              value: "2",
-              label: "UTC+2.00",
+              value: "Pacific/Marquesas",
+              label: "UTC-09:30 (Marquesas Islands)",
             },
             {
-              value: "3",
-              label: "UTC+3.00",
+              value: "America/Anchorage",
+              label: "UTC-09:00 / UTC-08:00 (Anchorage, Alaska)",
             },
             {
-              value: "4",
-              label: "UTC+4.00",
+              value: "America/Los_Angeles",
+              label: "UTC-08:00 / UTC-07:00 (Los Angeles, Pacific Time)",
             },
             {
-              value: "5",
-              label: "UTC+5.00",
+              value: "America/Phoenix",
+              label: "UTC-07:00 (Phoenix, Arizona - No DST)",
             },
             {
-              value: "6",
-              label: "UTC+6.00",
+              value: "America/Denver",
+              label: "UTC-07:00 / UTC-06:00 (Denver, Mountain Time)",
             },
             {
-              value: "7",
-              label: "UTC+7.00",
+              value: "America/Chicago",
+              label: "UTC-06:00 / UTC-05:00 (Chicago, Central Time)",
             },
             {
-              value: "8",
-              label: "UTC+8.00",
+              value: "America/New_York",
+              label: "UTC-05:00 / UTC-04:00 (New York, Eastern Time)",
             },
             {
-              value: "9",
-              label: "UTC+9.00",
+              value: "America/Halifax",
+              label: "UTC-04:00 / UTC-03:00 (Halifax, Atlantic Time)",
             },
             {
-              value: "10",
-              label: "UTC+10.00",
+              value: "America/St_Johns",
+              label: "UTC-03:30 / UTC-02:30 (St. John's, Newfoundland)",
             },
             {
-              value: "11",
-              label: "UTC+11.00",
+              value: "America/Sao_Paulo",
+              label: "UTC-03:00 (São Paulo, Buenos Aires)",
             },
             {
-              value: "12",
-              label: "UTC+12.00",
+              value: "Atlantic/South_Georgia",
+              label: "UTC-02:00 (South Georgia)",
             },
             {
-              value: "13",
-              label: "UTC+13.00",
+              value: "Atlantic/Azores",
+              label: "UTC-01:00 / UTC+00:00 (Azores, Cape Verde)",
             },
             {
-              value: "-1",
-              label: "UTC-1.00",
+              value: "Atlantic/Reykjavik",
+              label: "UTC+00:00 (UTC, Reykjavik - No DST)",
             },
             {
-              value: "-2",
-              label: "UTC-2.00",
+              value: "Europe/London",
+              label: "UTC+00:00 / UTC+01:00 (London, Dublin, Lisbon)",
             },
             {
-              value: "-3",
-              label: "UTC-3.00",
+              value: "Africa/Lagos",
+              label: "UTC+01:00 (Lagos, Algiers - No DST)",
             },
             {
-              value: "-4",
-              label: "UTC-4.00",
+              value: "Europe/Paris",
+              label: "UTC+01:00 / UTC+02:00 (Paris, Berlin, Rome)",
             },
             {
-              value: "-5",
-              label: "UTC-5.00",
+              value: "Africa/Johannesburg",
+              label: "UTC+02:00 (Johannesburg, Cairo - No DST)",
             },
             {
-              value: "-6",
-              label: "UTC-6.00",
+              value: "Europe/Athens",
+              label: "UTC+02:00 / UTC+03:00 (Athens, Bucharest, Helsinki)",
             },
             {
-              value: "-7",
-              label: "UTC-7.00",
+              value: "Europe/Moscow",
+              label: "UTC+03:00 (Moscow, Istanbul, Riyadh)",
+            },
+            { value: "Asia/Tehran", label: "UTC+03:30 (Tehran)" },
+            { value: "Asia/Dubai", label: "UTC+04:00 (Dubai, Baku)" },
+            { value: "Asia/Kabul", label: "UTC+04:30 (Kabul)" },
+            { value: "Asia/Karachi", label: "UTC+05:00 (Karachi, Tashkent)" },
+            {
+              value: "Asia/Kolkata",
+              label: "UTC+05:30 (Mumbai, New Delhi, Colombo)",
+            },
+            { value: "Asia/Kathmandu", label: "UTC+05:45 (Kathmandu)" },
+            { value: "Asia/Dhaka", label: "UTC+06:00 (Dhaka, Almaty)" },
+            { value: "Asia/Yangon", label: "UTC+06:30 (Yangon)" },
+            {
+              value: "Asia/Bangkok",
+              label: "UTC+07:00 (Bangkok, Jakarta, Hanoi)",
             },
             {
-              value: "-8",
-              label: "UTC-8.00",
+              value: "Asia/Singapore",
+              label: "UTC+08:00 (Singapore, Beijing, Perth)",
+            },
+            { value: "Australia/Eucla", label: "UTC+08:45 (Eucla)" },
+            { value: "Asia/Tokyo", label: "UTC+09:00 (Tokyo, Seoul)" },
+            { value: "Australia/Darwin", label: "UTC+09:30 (Darwin - No DST)" },
+            {
+              value: "Australia/Adelaide",
+              label: "UTC+09:30 / UTC+10:30 (Adelaide)",
             },
             {
-              value: "-9",
-              label: "UTC-9.00",
+              value: "Australia/Brisbane",
+              label: "UTC+10:00 (Brisbane - No DST)",
             },
             {
-              value: "-10",
-              label: "UTC-10.00",
+              value: "Australia/Sydney",
+              label: "UTC+10:00 / UTC+11:00 (Sydney, Melbourne)",
             },
             {
-              value: "-11",
-              label: "UTC-11.00",
+              value: "Australia/Lord_Howe",
+              label: "UTC+10:30 / UTC+11:00 (Lord Howe Island)",
             },
             {
-              value: "-12",
-              label: "UTC-12.00",
+              value: "Pacific/Guadalcanal",
+              label: "UTC+11:00 (Solomon Islands, Nouméa)",
+            },
+            {
+              value: "Pacific/Norfolk",
+              label: "UTC+11:00 / UTC+12:00 (Norfolk Island)",
+            },
+            { value: "Pacific/Fiji", label: "UTC+12:00 (Fiji - No DST)" },
+            {
+              value: "Pacific/Auckland",
+              label: "UTC+12:00 / UTC+13:00 (Auckland, Wellington)",
+            },
+            {
+              value: "Pacific/Chatham",
+              label: "UTC+12:45 / UTC+13:45 (Chatham Islands)",
+            },
+            {
+              value: "Pacific/Tongatapu",
+              label: "UTC+13:00 (Nukuʻalofa, Tonga)",
+            },
+            {
+              value: "Pacific/Kiritimati",
+              label: "UTC+14:00 (Kiritimati, Line Islands)",
             },
           ]}
         />
