@@ -71,6 +71,8 @@ export default function ChartsPage() {
   //const currentLoggerType = chartData?.readings?.[0]?.type;
   const currentLoggerType = loggerTypeId ?? 0;
 
+  const timezone = chartData?.timezone ?? "UTC";
+
   // Select the appropriate graph for simple dual-reading loggers.
   const selectedGraph: LoggerGraph | undefined = chartData?.graphs?.[0];
 
@@ -149,6 +151,7 @@ export default function ChartsPage() {
             timedGraph={chartData?.graphs?.find(
               (graph) => graph.id === "timed",
             )}
+            timezone={timezone}
             measurements={measurements}
             colors={colors}
           />
@@ -158,6 +161,7 @@ export default function ChartsPage() {
               <h2 className="mb-2 text-lg font-semibold">Sensor {sensor.id}</h2>
 
               <ChartContainer
+                timezone={timezone}
                 data={selectedGraph}
                 measurements={measurements}
                 thresholdValues={thresholdValues}

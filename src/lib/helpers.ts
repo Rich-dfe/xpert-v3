@@ -35,4 +35,22 @@ const loggerDurationDays: Record<number,number> = {
     30: 18
   }
 
+  export function createDateFormatter(
+  timezone: string,
+  options?: Intl.DateTimeFormatOptions
+) {
+  const validTimezone = timezone || "UTC";
+  
+  return new Intl.DateTimeFormat("en-NZ", {
+    timeZone: validTimezone,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    ...options,
+  });
+}
+
 // -------------------------------------------------------

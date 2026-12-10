@@ -1,11 +1,13 @@
 "use client";
 
 import ReactECharts from "echarts-for-react";
-import { LoggerGraph,LoggerMeasurement } from "@/types/chart";
+import { LoggerGraph, LoggerMeasurement } from "@/types/chart";
 import { exportCSV } from "@/lib/exportCsv";
 import { useApplicationContext } from "@/context/ApplicationContext";
+import { createDateFormatter } from "@/lib/helpers";
 
 interface LoggerChartProps {
+  timezone: string;
   data?: LoggerGraph;
   measurements: LoggerMeasurement[];
   thresholdValues?: number[] | null;
@@ -25,7 +27,7 @@ export const sensors = [
   { id: 6, channel1: "s11t", channel2: null },
 ];
 
-const STANDARD_LOGGER_TYPES = [4131,4132,4137,4161,4181,4294];
+const STANDARD_LOGGER_TYPES = [4131, 4132, 4137, 4161, 4181, 4294];
 
 function hasSensorReadings(
   readings: LoggerGraph["readings"],
@@ -42,19 +44,25 @@ function hasSensorReadings(
   });
 }
 
-export default function LoggerChart({ data,measurements, thresholdValues, sensorId,colors = {
+export default function LoggerChart({
+  timezone,
+  data,
+  measurements,
+  thresholdValues,
+  sensorId,
+  colors = {
     channel1: "#2563eb",
     channel2: "#dc2626",
-  }, }: LoggerChartProps) {
+  },
+}: LoggerChartProps) {
   const loggerType = data?.readings?.[0]?.type;
 
-  const {
-    selectedLoggerUidHex,
-    selectedLoggerName
-  } = useApplicationContext();
+  const { selectedLoggerUidHex, selectedLoggerName } = useApplicationContext();
 
   const isStandardLogger =
     loggerType !== undefined && STANDARD_LOGGER_TYPES.includes(loggerType);
+
+  const dateFormatter = createDateFormatter(timezone);
 
   const sensor = sensors.find((s) => s.id === sensorId);
 
@@ -106,7 +114,7 @@ export default function LoggerChart({ data,measurements, thresholdValues, sensor
         : undefined;
 
       return [
-        new Date(reading.logDateTime * 1000).toISOString(),
+        dateFormatter.format(new Date(reading.logDateTime * 1000)),
         primaryValue == null ? "" : String(primaryValue),
         ...(channel2
           ? [secondaryValue == null ? "" : String(secondaryValue)]
@@ -119,7 +127,7 @@ export default function LoggerChart({ data,measurements, thresholdValues, sensor
       .replace(/:/g, "-")
       .replace(/\.\d{3}Z$/, "");
 
-      //const loggerUidHex = Number(data.readings[0].loggerUid).toString(16);
+    //const loggerUidHex = Number(data.readings[0].loggerUid).toString(16);
 
     exportCSV({
       filename: `logger-${selectedLoggerUidHex}-${timestamp}.csv`,
@@ -149,46 +157,45 @@ export default function LoggerChart({ data,measurements, thresholdValues, sensor
       ]),
 
       // Add PAR threshold lines when available
-    
-...(thresholdValues && thresholdValues.length >= 2 && {
-  markLine: {
-    silent: true,
-    symbol: ["none", "none"],
-    animation: false,
-    data: [
-      {
-        name: "Saturation",
-        yAxis: thresholdValues[0],
-        lineStyle: {
-          color: "#dc2626",
-          type: "solid",
-          width: 2,
-        },
-        label: {
-          show: true,
-          formatter: "Saturation",
-          position: "insideEndTop",
-        },
-      },
-      {
-        name: "Pre-saturation",
-        yAxis: thresholdValues[1],
-        lineStyle: {
-          color: "#f59e0b",
-          type: "dashed",
-          width: 2,
-        },
-        label: {
-          show: true,
-          formatter: "Pre-saturation",
-          position: "insideEndTop",
-        },
-      },
-    ],
-  },
-}),
 
-
+      ...(thresholdValues &&
+        thresholdValues.length >= 2 && {
+          markLine: {
+            silent: true,
+            symbol: ["none", "none"],
+            animation: false,
+            data: [
+              {
+                name: "Saturation",
+                yAxis: thresholdValues[0],
+                lineStyle: {
+                  color: "#dc2626",
+                  type: "solid",
+                  width: 2,
+                },
+                label: {
+                  show: true,
+                  formatter: "Saturation",
+                  position: "insideEndTop",
+                },
+              },
+              {
+                name: "Pre-saturation",
+                yAxis: thresholdValues[1],
+                lineStyle: {
+                  color: "#f59e0b",
+                  type: "dashed",
+                  width: 2,
+                },
+                label: {
+                  show: true,
+                  formatter: "Pre-saturation",
+                  position: "insideEndTop",
+                },
+              },
+            ],
+          },
+        }),
     },
   ];
 
@@ -212,28 +219,21 @@ export default function LoggerChart({ data,measurements, thresholdValues, sensor
 
   const option = {
     title: {
-    text: selectedLoggerName,
-    left: "center",
-    top: 30,
-    textStyle: {
-      fontSize: 16,
-      fontWeight: "bold",
-      color: "#333",
+      text: selectedLoggerName,
+      left: "center",
+      top: 30,
+      textStyle: {
+        fontSize: 16,
+        fontWeight: "bold",
+        color: "#333",
+      },
     },
-  },
     tooltip: {
       trigger: "axis",
       formatter: (params: any) => {
         const date = new Date(params[0].value[0]);
 
-        const formattedDate = date.toLocaleString("en-NZ", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        });
+        const formattedDate = dateFormatter.format(date);
 
         return `${formattedDate}<br/>${params
           .map((item: any) => {
@@ -284,7 +284,12 @@ export default function LoggerChart({ data,measurements, thresholdValues, sensor
 
     xAxis: {
       type: "time",
-      name: "Date / Time",
+      name: `Date / Time (${timezone})`,
+      nameLocation: "middle",
+      nameGap: 35,
+      axisLabel: {
+        formatter: (value: number) => dateFormatter.format(new Date(value)),
+      },
     },
 
     yAxis: [

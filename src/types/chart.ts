@@ -47,6 +47,7 @@ export interface LoggerGraph {
 // Complete API response
 export interface LoggerGraphResponse {
   success: boolean;
+  timezone?: string
   graphs: LoggerGraph[];
   measurements: LoggerMeasurement[];
   metadata?: ChartDataMetadata;

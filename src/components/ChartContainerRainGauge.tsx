@@ -8,10 +8,12 @@ import {
 } from "@/types/chart";
 import { exportCSV } from "@/lib/exportCsv";
 import { useApplicationContext } from "@/context/ApplicationContext";
+import { createDateFormatter } from "@/lib/helpers";
 
 interface LoggerChartProps {
   eventGraph?: LoggerGraph;
   timedGraph?: LoggerGraph;
+  timezone: string;
   measurements: LoggerMeasurement[];
   colors?: {
     channel1: string;
@@ -22,6 +24,7 @@ interface LoggerChartProps {
 export default function ChartContainerRainGauge({
   eventGraph,
   timedGraph,
+  timezone,
   measurements,
   colors = {
     channel1: "#2563eb",
@@ -41,6 +44,8 @@ export default function ChartContainerRainGauge({
     (measurement) => measurement.field === "data2",
   );
 
+  const dateFormatter = createDateFormatter(timezone);
+
   function handleDownloadCSV(
     graph: LoggerGraph | undefined,
     graphName: string,
@@ -54,7 +59,7 @@ export default function ChartContainerRainGauge({
     ];
 
     const rows = graph.readings.map((reading) => [
-      new Date(reading.logDateTime * 1000).toISOString(),
+      dateFormatter.format(new Date(reading.logDateTime * 1000)),
       reading.data1 == null ? "" : String(reading.data1),
       reading.data2 == null ? "" : String(reading.data2),
     ]);
@@ -127,14 +132,7 @@ export default function ChartContainerRainGauge({
 
           const date = new Date(params[0].value[0]);
 
-          const formattedDate = date.toLocaleString("en-NZ", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: false,
-          });
+          const formattedDate = dateFormatter.format(date);
 
           return `${formattedDate}<br/>${params
             .map(
@@ -186,9 +184,14 @@ export default function ChartContainerRainGauge({
       },
 
       xAxis: {
-        type: "time",
-        name: "Date / Time",
+      type: "time",
+      name: `Date / Time (${timezone})`,
+      nameLocation: "middle",
+      nameGap: 35,
+      axisLabel: {
+        formatter: (value: number) => dateFormatter.format(new Date(value)),
       },
+    },
 
       yAxis: [
         {
