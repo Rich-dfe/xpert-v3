@@ -3,6 +3,8 @@ export interface LoggerReading {
   createdAt: number;
   data1: number;
   data2: number;
+  data3?: number;
+  data4?: number;
   loggerUid: string;
   ttlDate: number;
   type: number;

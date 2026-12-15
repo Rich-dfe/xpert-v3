@@ -5,7 +5,7 @@ import { useApplicationContext } from "@/context/ApplicationContext";
 import ChartForm from "@/components/built-forms/ChartForm";
 import ChartContainer, { sensors } from "@/components/ChartContainer";
 import ChartContainerRainGauge from "@/components/ChartContainerRainGauge";
-//import ChartContainerWiper from "@/components/ChartContainerWiper";
+import ChartContainerWiper from "@/components/ChartContainerWiper";
 import { useFetchPrimaryChartData } from "@/hooks/useData";
 import { ChartFormValues } from "@/schemas/chartFormSchema";
 import { LoggerGraph } from "@/types/chart";
@@ -93,7 +93,7 @@ export default function ChartsPage() {
     4137: ChartContainerRainGauge,
     4161: ChartContainer,
     4181: ChartContainer,
-    //4294: ChartContainerWiper,
+    4294: ChartContainerWiper,
   };
 
   const availableSensors = allReadings.length
@@ -151,6 +151,13 @@ export default function ChartsPage() {
             timedGraph={chartData?.graphs?.find(
               (graph) => graph.id === "timed",
             )}
+            timezone={timezone}
+            measurements={measurements}
+            colors={colors}
+          />
+        ) : currentLoggerType === 4294 ? (
+          <ChartContainerWiper
+            graph={selectedGraph}
             timezone={timezone}
             measurements={measurements}
             colors={colors}
