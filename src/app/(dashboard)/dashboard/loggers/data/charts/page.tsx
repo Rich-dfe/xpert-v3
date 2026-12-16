@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { useApplicationContext } from "@/context/ApplicationContext";
 import ChartForm from "@/components/built-forms/ChartForm";
-import ChartContainer, { sensors } from "@/components/ChartContainer";
+import ChartContainer from "@/components/ChartContainer";
 import ChartContainerRainGauge from "@/components/ChartContainerRainGauge";
 import ChartContainerWiper from "@/components/ChartContainerWiper";
+import ChartContainerMultiProfile from "@/components/ChartContainerMultiProfile";
 import { useFetchPrimaryChartData } from "@/hooks/useData";
 import { ChartFormValues } from "@/schemas/chartFormSchema";
 import { LoggerGraph } from "@/types/chart";
@@ -25,7 +26,7 @@ const loggerColors: Record<number, { channel1: string; channel2?: string }> = {
     channel2: "#dc5d26",
   },
   4161: {
-    channel1: "#07ad28",
+    channel1: "#25a2eb",
     channel2: "#dc5d26",
   },
   4181: {
@@ -91,27 +92,10 @@ export default function ChartsPage() {
     4131: ChartContainer,
     4132: ChartContainer,
     4137: ChartContainerRainGauge,
-    4161: ChartContainer,
+    4161: ChartContainerMultiProfile,
     4181: ChartContainer,
     4294: ChartContainerWiper,
   };
-
-  const availableSensors = allReadings.length
-    ? [4131, 4132, 4137, 4161, 4181, 4294].includes(currentLoggerType)
-      ? [sensors[0]]
-      : sensors.filter((sensor) =>
-          allReadings.some((reading) => {
-            const channel1Value =
-              reading[sensor.channel1 as keyof typeof reading];
-
-            const channel2Value = sensor.channel2
-              ? reading[sensor.channel2 as keyof typeof reading]
-              : null;
-
-            return channel1Value != null || channel2Value != null;
-          }),
-        )
-    : [];
 
   function handleFormSubmit(values: ChartFormValues) {
     if (!values.startDate || !values.stopDate) {
@@ -155,6 +139,18 @@ export default function ChartsPage() {
             measurements={measurements}
             colors={colors}
           />
+        ) : currentLoggerType === 4161 ? (
+          <ChartContainerMultiProfile
+            sensorGraph={chartData?.graphs?.find(
+              (graph) => graph.id === "sensors",
+            )}
+            loggerGraph={chartData?.graphs?.find(
+              (graph) => graph.id === "logger",
+            )}
+            timezone={timezone}
+            measurements={measurements}
+            colors={colors}
+          />
         ) : currentLoggerType === 4294 ? (
           <ChartContainerWiper
             graph={selectedGraph}
@@ -163,20 +159,15 @@ export default function ChartsPage() {
             colors={colors}
           />
         ) : (
-          availableSensors.map((sensor) => (
-            <div key={sensor.id}>
-              <h2 className="mb-2 text-lg font-semibold">Sensor {sensor.id}</h2>
-
-              <ChartContainer
-                timezone={timezone}
-                data={selectedGraph}
-                measurements={measurements}
-                thresholdValues={thresholdValues}
-                sensorId={sensor.id}
-                colors={colors}
-              />
-            </div>
-          ))
+          allReadings.length > 0 && (
+            <ChartContainer
+              timezone={timezone}
+              data={selectedGraph}
+              measurements={measurements}
+              thresholdValues={thresholdValues}
+              colors={colors}
+            />
+          )
         )}
       </div>
     </div>

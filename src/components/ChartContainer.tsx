@@ -11,37 +11,10 @@ interface LoggerChartProps {
   data?: LoggerGraph;
   measurements: LoggerMeasurement[];
   thresholdValues?: number[] | null;
-  sensorId: number;
   colors?: {
     channel1: string;
     channel2?: string;
   };
-}
-
-export const sensors = [
-  { id: 1, channel1: "s1", channel2: "s1t" },
-  { id: 2, channel1: "s2", channel2: "s2t" },
-  { id: 3, channel1: "s3", channel2: "s3t" },
-  { id: 4, channel1: "s4", channel2: "s4t" },
-  { id: 5, channel1: "s5", channel2: "s5t" },
-  { id: 6, channel1: "s11t", channel2: null },
-];
-
-const STANDARD_LOGGER_TYPES = [4131, 4132, 4137, 4161, 4181, 4294];
-
-function hasSensorReadings(
-  readings: LoggerGraph["readings"],
-  sensor: (typeof sensors)[number],
-) {
-  return readings.some((reading) => {
-    const channel1Value = reading[sensor.channel1 as keyof typeof reading];
-
-    const channel2Value = sensor.channel2
-      ? reading[sensor.channel2 as keyof typeof reading]
-      : null;
-
-    return channel1Value != null || channel2Value != null;
-  });
 }
 
 export default function LoggerChart({
@@ -49,30 +22,19 @@ export default function LoggerChart({
   data,
   measurements,
   thresholdValues,
-  sensorId,
   colors = {
     channel1: "#2563eb",
     channel2: "#dc2626",
   },
 }: LoggerChartProps) {
-  const loggerType = data?.readings?.[0]?.type;
-
   const { selectedLoggerUidHex, selectedLoggerName } = useApplicationContext();
-
-  const isStandardLogger =
-    loggerType !== undefined && STANDARD_LOGGER_TYPES.includes(loggerType);
 
   const dateFormatter = createDateFormatter(timezone);
 
-  const sensor = sensors.find((s) => s.id === sensorId);
+  // Loggers using this chart have two readings: data1 and data2.
+  const channel1 = "data1";
 
-  const channel1 = isStandardLogger ? "data1" : sensor?.channel1;
-
-  const channel2 = isStandardLogger ? "data2" : sensor?.channel2;
-
-  if (!sensor) {
-    return <div>Invalid sensor selection.</div>;
-  }
+  const channel2 = "data2";
 
   if (!data?.readings?.length || !measurements?.length) {
     return (
@@ -85,14 +47,14 @@ export default function LoggerChart({
   //Get the number of data points
   const dataPointCount = data?.readings?.length ?? 0;
 
-  // Get measurement information for the selected sensor.
+  // Get measurement information for each channel.
   const primaryMeasurement = measurements.find(
     (measurement) => measurement.field === channel1,
   );
 
-  const secondaryMeasurement = sensor.channel2
-    ? measurements.find((measurement) => measurement.field === channel2)
-    : undefined;
+  const secondaryMeasurement = measurements.find(
+    (measurement) => measurement.field === channel2,
+  );
 
   ///////////////////////////////////////////////
   // CSV Download Code
@@ -142,7 +104,7 @@ export default function LoggerChart({
   // Create the primary chart series.
   const series = [
     {
-      name: primaryMeasurement?.name ?? `Sensor ${sensorId} Channel 1`,
+      name: primaryMeasurement?.name ?? "Channel 1",
       type: "line",
       color: colors.channel1,
       yAxisIndex: 0,
@@ -201,7 +163,7 @@ export default function LoggerChart({
 
   if (channel2) {
     series.push({
-      name: secondaryMeasurement?.name ?? `Sensor ${sensorId} Channel 2`,
+      name: secondaryMeasurement?.name ?? "Channel 2",
       type: "line",
       color: colors.channel2 ?? "#dc2626",
       yAxisIndex: 1,
