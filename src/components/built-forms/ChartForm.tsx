@@ -1,6 +1,9 @@
 "use client";
 
-import { useApplicationContext } from "@/context/ApplicationContext";
+import {
+  useApplicationContext,
+  ChartDateRange,
+} from "@/context/ApplicationContext";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,10 +19,13 @@ import { Button } from "@/components/ui/button";
 
 interface LoggerConfigSettingsFormProps {
   onSubmit: (values: ChartFormValues) => void;
+  // The last applied range, so the pickers keep their values between visits.
+  initialRange?: ChartDateRange;
 }
 
 export default function ChartForm({
   onSubmit,
+  initialRange,
 }: LoggerConfigSettingsFormProps) {
   const {
     selectedLoggerId,
@@ -32,8 +38,10 @@ export default function ChartForm({
   const form = useForm<ChartFormValues>({
     resolver: zodResolver(chartFormSchema),
     defaultValues: {
-      startDate: undefined,
-      stopDate: undefined,
+      startDate: initialRange
+        ? new Date(initialRange.start * 1000)
+        : undefined,
+      stopDate: initialRange ? new Date(initialRange.end * 1000) : undefined,
     },
   });
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useApplicationContext } from "@/context/ApplicationContext";
 import ChartForm from "@/components/built-forms/ChartForm";
 import ChartContainer from "@/components/ChartContainer";
@@ -45,17 +44,14 @@ const defaultColors = {
 };
 
 export default function ChartsPage() {
-  const { selectedLoggerId, selectedLoggerUid, loggerTypeId } =
-    useApplicationContext();
-
-  // Store the selected date range as Unix timestamps.
-  const [dateRange, setDateRange] = useState<
-    | {
-        start: number;
-        end: number;
-      }
-    | undefined
-  >(undefined);
+  // The selected date range is kept in context so it survives navigation.
+  const {
+    selectedLoggerId,
+    selectedLoggerUid,
+    loggerTypeId,
+    chartDateRange: dateRange,
+    setChartDateRange: setDateRange,
+  } = useApplicationContext();
 
   const {
     data: chartData,
@@ -114,7 +110,7 @@ export default function ChartsPage() {
   return (
     <div>
       <h1>Charts</h1>
-      <ChartForm onSubmit={handleFormSubmit} />
+      <ChartForm onSubmit={handleFormSubmit} initialRange={dateRange} />
       {isLoading && (
         <p>
           Loading chart data... <Spinner />

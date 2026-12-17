@@ -15,3 +15,15 @@ export function useFetchPrimaryChartData(lid?:number | null, tid?: number | null
         enabled: !!lid && !!tid && start !== undefined && end !== undefined && !!idToken
     });
 }
+
+export function useFetchDiagnosticChartData(uid?:number | null, start?:number, end?:number) {
+    const { data: session } = useSession();
+
+    const idToken = session?.idToken;
+
+    return useQuery({
+        queryKey: ["chartDataDiagnostic", uid, start, end],
+        queryFn: () => dataService.client.fetchDiagnosticChartData(uid!, start!, end!, idToken),
+        enabled: !!uid && start !== undefined && end !== undefined && !!idToken
+    });
+}

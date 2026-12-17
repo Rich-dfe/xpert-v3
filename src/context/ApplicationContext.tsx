@@ -2,6 +2,12 @@
 
 import { createContext, useState, ReactNode, useContext } from "react";
 
+// A chart date range as Unix timestamps (seconds)
+export interface ChartDateRange {
+  start: number;
+  end: number;
+}
+
 export interface ApplicationContextType {
   selectedCustomerId: string;
   setSelectedCustomerId: (id: string) => void;
@@ -36,6 +42,12 @@ export interface ApplicationContextType {
   loggerUidToHex: (uid: number | null) => string;
 
   selectedLoggerUidHex: string;
+
+  chartDateRange: ChartDateRange | undefined;
+  setChartDateRange: (range: ChartDateRange | undefined) => void;
+
+  diagnosticDateRange: ChartDateRange | undefined;
+  setDiagnosticDateRange: (range: ChartDateRange | undefined) => void;
 }
 
 export const ApplicationContext = createContext<
@@ -63,6 +75,12 @@ export function ApplicationContextProvider({
   const [selectedLoggerName, setSelectedLoggerName] = useState<string | null>(
     null,
   );
+  const [chartDateRange, setChartDateRange] = useState<
+    ChartDateRange | undefined
+  >(undefined);
+  const [diagnosticDateRange, setDiagnosticDateRange] = useState<
+    ChartDateRange | undefined
+  >(undefined);
 
   const loggerUidToHex = (uid: number | null): string => {
     if (uid === null) return "";
@@ -100,6 +118,10 @@ export function ApplicationContextProvider({
         setSelectedLoggerName,
         loggerUidToHex,
         selectedLoggerUidHex,
+        chartDateRange,
+        setChartDateRange,
+        diagnosticDateRange,
+        setDiagnosticDateRange,
       }}
     >
       {children}

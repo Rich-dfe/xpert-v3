@@ -12,6 +12,7 @@ import {
   ShieldCog,
   Blend,
   SlidersVertical,
+  Stethoscope,
 } from "lucide-react";
 import {
   Sidebar,
@@ -62,6 +63,11 @@ const items = [
     title: "Charts",
     url: "/dashboard/loggers/data/charts",
     icon: ChartSpline,
+  },
+  {
+    title: "Diagnostics",
+    url: "/dashboard/loggers/data/diagnostics",
+    icon: Stethoscope,
   },
   {
     title: "Reports",
