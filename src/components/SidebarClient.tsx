@@ -8,7 +8,6 @@ import {
   HatGlasses,
   HardDriveDownload,
   CircleQuestionMark,
-  FileOutput,
   ShieldCog,
   Blend,
   SlidersVertical,
@@ -68,11 +67,6 @@ const items = [
     title: "Diagnostics",
     url: "/dashboard/loggers/data/diagnostics",
     icon: Stethoscope,
-  },
-  {
-    title: "Reports",
-    url: "/dashboard/loggers/data/reports",
-    icon: FileOutput,
   },
   {
     title: "Groups",

@@ -5,6 +5,13 @@ import { Button } from "../ui/button";
 import { Calendar } from "../ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 
+// Earliest month offered in the calendar's year dropdown.
+const CALENDAR_START_MONTH = new Date(2015, 0);
+
+// Latest year offered by default. Logger config needs future dates,
+// charts pass endMonth to stop at today.
+const DEFAULT_YEARS_AHEAD = 10;
+
 interface DateTimePickerProps {
   name: string;
   value?: Date;
@@ -14,6 +21,7 @@ interface DateTimePickerProps {
   disabled?: boolean;
   helpText?: string;
   error?: string;
+  endMonth?: Date;
 }
 
 export function DateTimePicker({
@@ -25,6 +33,7 @@ export function DateTimePicker({
   disabled = false,
   helpText,
   error,
+  endMonth,
 }: DateTimePickerProps) {
   function handleDateChange(date: Date | undefined) {
     if (!date) {
@@ -80,10 +89,20 @@ export function DateTimePicker({
         </PopoverTrigger>
 
         <PopoverContent className="w-auto p-0">
+          {/* Month and year dropdowns so the year can be picked directly.
+              Opens on the selected date, or today if none is set. */}
           <Calendar
             mode="single"
             selected={value}
             onSelect={handleDateChange}
+            defaultMonth={value}
+            captionLayout="dropdown"
+            startMonth={CALENDAR_START_MONTH}
+            endMonth={
+              endMonth ??
+              new Date(new Date().getFullYear() + DEFAULT_YEARS_AHEAD, 11)
+            }
+            reverseYears
           />
         </PopoverContent>
       </Popover>

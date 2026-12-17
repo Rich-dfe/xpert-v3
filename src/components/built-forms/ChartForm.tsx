@@ -106,6 +106,7 @@ export default function ChartForm({
           })
         }
         required={false}
+        endMonth={new Date()}
         error={form.formState.errors.startDate?.message}
       />
     </div>
@@ -121,6 +122,7 @@ export default function ChartForm({
           })
         }
         required={false}
+        endMonth={new Date()}
         error={form.formState.errors.stopDate?.message}
       />
     </div>
