@@ -27,3 +27,15 @@ export function useFetchDiagnosticChartData(uid?:number | null, start?:number, e
         enabled: !!uid && start !== undefined && end !== undefined && !!idToken
     });
 }
+
+export function useFetchAuditActivities(uid?:number | null, start?:number, end?:number) {
+    const { data: session } = useSession();
+
+    const idToken = session?.idToken;
+
+    return useQuery({
+        queryKey: ["auditActivities", uid, start, end],
+        queryFn: () => dataService.client.fetchAuditActivities(uid!, start!, end!, idToken),
+        enabled: !!uid && start !== undefined && end !== undefined && !!idToken
+    });
+}

@@ -48,6 +48,9 @@ export interface ApplicationContextType {
 
   diagnosticDateRange: ChartDateRange | undefined;
   setDiagnosticDateRange: (range: ChartDateRange | undefined) => void;
+
+  auditDateRange: ChartDateRange | undefined;
+  setAuditDateRange: (range: ChartDateRange | undefined) => void;
 }
 
 export const ApplicationContext = createContext<
@@ -79,6 +82,10 @@ export function ApplicationContextProvider({
     ChartDateRange | undefined
   >(undefined);
   const [diagnosticDateRange, setDiagnosticDateRange] = useState<
+    ChartDateRange | undefined
+  >(undefined);
+
+  const [auditDateRange, setAuditDateRange] = useState<
     ChartDateRange | undefined
   >(undefined);
 
@@ -122,6 +129,8 @@ export function ApplicationContextProvider({
         setChartDateRange,
         diagnosticDateRange,
         setDiagnosticDateRange,
+        auditDateRange,
+        setAuditDateRange,
       }}
     >
       {children}
