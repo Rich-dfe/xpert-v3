@@ -185,6 +185,7 @@ const SidebarClient = ({ user, customers }: SidebarClientProps) => {
     userId: 0,
     groupName: "Show all loggers",
     notes: "A group of all loggers",
+    homeGroup: 0,
   };
 
   let updatedGroups = groups;

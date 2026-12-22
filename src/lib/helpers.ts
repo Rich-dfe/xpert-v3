@@ -16,6 +16,15 @@ export function isSuperOrAdmin(user?: { groups?: string[] }) {
   return (user?.groups?.includes("super-user") === true || user?.groups?.includes("admin") === true);
 }
 
+// API errors arrive as a JSON string e.g. {"message":"Group not found."}. Return just the message.
+export function getApiErrorMessage(error?: Error | null) {
+  try {
+    return JSON.parse(error?.message ?? "").message || "Please try again.";
+  } catch {
+    return error?.message || "Please try again.";
+  }
+}
+
 export function calculateStopDate(startDate: Date, interval: number): Date | undefined{
   const durationDays = loggerDurationDays[interval];
 
