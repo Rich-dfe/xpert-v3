@@ -143,6 +143,8 @@ const AppSidebar = () => {
                         asChild
                         isActive={pathname === item.url}
                         tooltip={item.title}
+                        // Green marker and icon on the current page, as used in the mobile app
+                        className="data-active:shadow-[inset_3px_0_0_var(--sidebar-primary)] data-active:[&>svg]:text-sidebar-primary"
                       >
                         <Link href={item.url}>
                           <item.icon />

@@ -8,7 +8,7 @@ export function useChartTheme() {
 
   return {
     theme: isDark ? "dark" : undefined,
-    backgroundColor: isDark ? "#132638" : "#ffffff",
-    titleColor: isDark ? "#edf4fa" : "#333",
+    backgroundColor: isDark ? "#29313b" : "#ffffff",
+    titleColor: isDark ? "#eef1f4" : "#333",
   };
 }

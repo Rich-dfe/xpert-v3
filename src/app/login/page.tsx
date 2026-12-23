@@ -8,7 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export default function LoginPage() {
   return (
     <div className="flex h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm border-t-4 border-t-sidebar-primary">
         <CardContent className="flex flex-col items-center gap-6 py-6">
           {/* The white version is for dark mode */}
           <Image
