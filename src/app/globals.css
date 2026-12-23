@@ -47,6 +47,7 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
   --color-ro-custom-color: var(--ro-custom-color);
+  --color-brand: var(--brand);
 }
 
 :root {
@@ -83,6 +84,7 @@
   --sidebar-border: oklch(0.437 0.030 252.2);
   --sidebar-ring: oklch(0.814 0.088 215.2);
   --ro-custom-color: oklch(0.356 0 0);
+  --brand: oklch(0.699 0.208 136.1);
 }
 
 .dark {
@@ -118,6 +120,7 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.814 0.088 215.2);
   --ro-custom-color: oklch(0.356 0 0);
+  --brand: oklch(0.699 0.208 136.1);
 }
 
 @layer base {
