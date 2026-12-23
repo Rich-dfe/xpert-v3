@@ -58,7 +58,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
     async session({ session, token }) {
       session.user.id = token.id;
-      session.user.email = token.email;
+      session.user.email = token.email ?? "";
       session.user.groups = token.groups;
       session.user.firstName = token.firstName;
       session.user.lastName = token.lastName;

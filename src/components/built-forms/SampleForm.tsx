@@ -160,9 +160,7 @@ export default function LoggerConfigSettingsForm() {
       <FormNumberField
         name="interval"
         label="Sample interval"
-        value={form.watch("interval")}
-        onChange={(value) => form.setValue("interval", value)}
-        error={form.formState.errors.interval?.message}
+        control={form.control}
         unit="seconds"
         required
         step={0.2}
