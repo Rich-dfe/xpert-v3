@@ -50,7 +50,7 @@ export default function DiagnosticsPage() {
       )}
 
       {isError && (
-        <p className="text-red-500">
+        <p className="text-destructive">
           Failed to load diagnostic data: {error?.message}
         </p>
       )}

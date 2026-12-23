@@ -9,6 +9,8 @@ import {
 import { exportCSV } from "@/lib/exportCsv";
 import { useApplicationContext } from "@/context/ApplicationContext";
 import { createDateFormatter } from "@/lib/helpers";
+import { useChartTheme } from "@/hooks/useChartTheme";
+import { Button } from "@/components/ui/button";
 
 // Which reading field holds the wipe count.
 const WIPE_COUNT_FIELD = "data1";
@@ -66,6 +68,7 @@ export default function ChartContainerWiper({
   },
 }: LoggerChartProps) {
   const { selectedLoggerUidHex, selectedLoggerName } = useApplicationContext();
+  const { theme, backgroundColor, titleColor } = useChartTheme();
 
   const countName =
     measurements.find((m) => m.field === WIPE_COUNT_FIELD)?.name ??
@@ -157,7 +160,7 @@ export default function ChartContainerWiper({
         textStyle: {
           fontSize: 16,
           fontWeight: "bold",
-          color: "#333",
+          color: titleColor,
         },
       },
 
@@ -208,7 +211,7 @@ export default function ChartContainerWiper({
         },
       },
 
-      backgroundColor: "#ffffff",
+      backgroundColor,
 
       legend: {
         top: 10,
@@ -280,21 +283,21 @@ export default function ChartContainerWiper({
   }
 
   return (
-    <div className="w-full rounded-lg border bg-white p-4">
-      <div className="text-sm text-gray-600">
+    <div className="w-full rounded-lg border bg-card p-4">
+      <div className="text-sm text-muted-foreground">
         Data points: <strong>{graph.readings.length.toLocaleString()}</strong>
       </div>
 
       <div className="mb-4 flex justify-end">
-        <button
+        <Button
           onClick={handleDownloadCSV}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
         >
           Download CSV
-        </button>
+        </Button>
       </div>
 
       <ReactECharts
+        theme={theme}
         option={createChartOption(graph)}
         style={{
           height: "600px",

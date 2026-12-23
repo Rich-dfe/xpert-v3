@@ -5,6 +5,8 @@ import { LoggerGraph, LoggerMeasurement } from "@/types/chart";
 import { exportCSV } from "@/lib/exportCsv";
 import { useApplicationContext } from "@/context/ApplicationContext";
 import { createDateFormatter } from "@/lib/helpers";
+import { useChartTheme } from "@/hooks/useChartTheme";
+import { Button } from "@/components/ui/button";
 
 interface LoggerChartProps {
   timezone: string;
@@ -28,6 +30,7 @@ export default function LoggerChart({
   },
 }: LoggerChartProps) {
   const { selectedLoggerUidHex, selectedLoggerName } = useApplicationContext();
+  const { theme, backgroundColor, titleColor } = useChartTheme();
 
   const dateFormatter = createDateFormatter(timezone);
 
@@ -187,7 +190,7 @@ export default function LoggerChart({
       textStyle: {
         fontSize: 16,
         fontWeight: "bold",
-        color: "#333",
+        color: titleColor,
       },
     },
     tooltip: {
@@ -230,7 +233,7 @@ export default function LoggerChart({
       },
     },
 
-    backgroundColor: "#ffffff",
+    backgroundColor,
 
     legend: {
       top: 10,
@@ -305,20 +308,20 @@ export default function LoggerChart({
   };
 
   return (
-    <div className="w-full rounded-lg border bg-white p-4">
-      <div className="text-sm text-gray-600">
+    <div className="w-full rounded-lg border bg-card p-4">
+      <div className="text-sm text-muted-foreground">
         Data points: <strong>{dataPointCount.toLocaleString()}</strong>
       </div>
       <div className="mb-4 flex justify-end">
-        <button
+        <Button
           onClick={handleDownloadCSV}
-          className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
         >
           Download CSV
-        </button>
+        </Button>
       </div>
 
       <ReactECharts
+        theme={theme}
         option={option}
         style={{
           height: "600px",

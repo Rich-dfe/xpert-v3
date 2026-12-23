@@ -118,7 +118,7 @@ export default function ChartsPage() {
       )}
 
       {isError && (
-        <p className="text-red-500">
+        <p className="text-destructive">
           Failed to load chart data: {error?.message}
         </p>
       )}

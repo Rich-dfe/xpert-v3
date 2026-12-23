@@ -188,7 +188,7 @@ export default function LoggerConfigSettingsForm() {
       className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start"
     >
       <div className="md:col-span-2">
-        <div className="text-green-500 text-xl py-1">
+        <div className="text-muted-foreground text-sm py-1">
           Server Settings Version: {loggerSettingsVersion}
         </div>
         <FormTextField<LoggerConfigSettingValues>

@@ -5,6 +5,7 @@ import * as echarts from "echarts";
 import { DiagnosticSeries, ClockChangeEvent } from "@/types/diagnostic";
 import { useApplicationContext } from "@/context/ApplicationContext";
 import { createDateFormatter } from "@/lib/helpers";
+import { useChartTheme } from "@/hooks/useChartTheme";
 
 // All diagnostic charts share this group so zoom and tooltips stay in sync.
 const CHART_GROUP = "diagnostics";
@@ -72,6 +73,7 @@ export default function ChartContainerDiagnostic({
   timezone,
 }: DiagnosticChartProps) {
   const { selectedLoggerName } = useApplicationContext();
+  const { theme, backgroundColor, titleColor } = useChartTheme();
 
   const dateFormatter = createDateFormatter(timezone);
 
@@ -111,7 +113,7 @@ export default function ChartContainerDiagnostic({
   // Shared x axis and zoom settings so every chart lines up.
   const baseOption = {
     animation: false,
-    backgroundColor: "#ffffff",
+    backgroundColor,
     grid: {
       left: 20,
       right: 30,
@@ -151,7 +153,7 @@ export default function ChartContainerDiagnostic({
         textStyle: {
           fontSize: 14,
           fontWeight: "bold",
-          color: "#333",
+          color: titleColor,
         },
       },
       tooltip: {
@@ -204,7 +206,7 @@ export default function ChartContainerDiagnostic({
         textStyle: {
           fontSize: 14,
           fontWeight: "bold",
-          color: "#333",
+          color: titleColor,
         },
       },
       tooltip: {
@@ -246,16 +248,17 @@ export default function ChartContainerDiagnostic({
 
   return (
     <div className="space-y-4">
-      <div className="text-sm text-gray-600">
+      <div className="text-sm text-muted-foreground">
         {selectedLoggerName} - times shown in <strong>{timezone}</strong>.
         Dashed purple lines mark firmware version changes.
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {series.map((item) => (
-          <div key={item.id} className="rounded-lg border bg-white p-2">
+          <div key={item.id} className="rounded-lg border bg-card p-2">
             {item.points.length > 0 ? (
               <ReactECharts
+                theme={theme}
                 option={createSeriesOption(item)}
                 style={{ height: "300px", width: "100%" }}
                 notMerge={true}
@@ -263,17 +266,18 @@ export default function ChartContainerDiagnostic({
                 onChartReady={connectChart}
               />
             ) : (
-              <div className="flex h-[300px] flex-col items-center justify-center text-sm text-gray-500">
-                <strong className="text-gray-700">{item.name}</strong>
+              <div className="flex h-[300px] flex-col items-center justify-center text-sm text-muted-foreground">
+                <strong className="text-foreground">{item.name}</strong>
                 No data in this date range.
               </div>
             )}
           </div>
         ))}
 
-        <div className="rounded-lg border bg-white p-2">
+        <div className="rounded-lg border bg-card p-2">
           {clockChanges.length > 0 ? (
             <ReactECharts
+              theme={theme}
               option={createClockChangeOption()}
               style={{ height: "300px", width: "100%" }}
               notMerge={true}
@@ -281,8 +285,8 @@ export default function ChartContainerDiagnostic({
               onChartReady={connectChart}
             />
           ) : (
-            <div className="flex h-[300px] flex-col items-center justify-center text-sm text-gray-500">
-              <strong className="text-gray-700">Clock Changes</strong>
+            <div className="flex h-[300px] flex-col items-center justify-center text-sm text-muted-foreground">
+              <strong className="text-foreground">Clock Changes</strong>
               No clock changes in this date range.
             </div>
           )}

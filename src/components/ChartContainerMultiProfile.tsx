@@ -9,6 +9,8 @@ import {
 import { exportCSV } from "@/lib/exportCsv";
 import { useApplicationContext } from "@/context/ApplicationContext";
 import { createDateFormatter } from "@/lib/helpers";
+import { useChartTheme } from "@/hooks/useChartTheme";
+import { Button } from "@/components/ui/button";
 
 // Soil sensors on the rod. Each gets its own chart with
 // moisture on the left y-axis and temperature on the right.
@@ -65,6 +67,7 @@ export default function ChartContainerMultiProfile({
   },
 }: LoggerChartProps) {
   const { selectedLoggerUidHex, selectedLoggerName } = useApplicationContext();
+  const { theme, backgroundColor, titleColor } = useChartTheme();
 
   const dateFormatter = createDateFormatter(timezone);
 
@@ -160,7 +163,7 @@ export default function ChartContainerMultiProfile({
         textStyle: {
           fontSize: 16,
           fontWeight: "bold",
-          color: "#333",
+          color: titleColor,
         },
       },
 
@@ -208,7 +211,7 @@ export default function ChartContainerMultiProfile({
         },
       },
 
-      backgroundColor: "#ffffff",
+      backgroundColor,
 
       legend: {
         top: 10,
@@ -282,13 +285,13 @@ export default function ChartContainerMultiProfile({
     }
 
     return (
-      <div className="w-full rounded-lg border bg-white p-4">
-        <div className="text-sm text-gray-600">
+      <div className="w-full rounded-lg border bg-card p-4">
+        <div className="text-sm text-muted-foreground">
           Data points: <strong>{dataPointCount.toLocaleString()}</strong>
         </div>
 
         <div className="mb-4 flex justify-end">
-          <button
+          <Button
             onClick={() =>
               handleDownloadCSV(
                 graph,
@@ -296,13 +299,13 @@ export default function ChartContainerMultiProfile({
                 graphName.toLowerCase().replace(/\s+/g, "-"),
               )
             }
-            className="rounded-md bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
           >
             Download CSV
-          </button>
+          </Button>
         </div>
 
         <ReactECharts
+          theme={theme}
           option={createChartOption(graph, graphName, lines)}
           style={{
             height: "600px",
