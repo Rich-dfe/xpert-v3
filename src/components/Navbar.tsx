@@ -29,8 +29,8 @@ const Navbar = ({ user, children }: NavbarProps) => {
     <nav className="px-4 py-3 flex flex-wrap items-center gap-4 border-b bg-card">
       {/* LEFT SIDE */}
       <SidebarTrigger />
-      {/* LOGGER SELECTION - drops to its own row on small screens */}
-      <div className="order-last w-full lg:order-none lg:w-auto">{children}</div>
+      {/* LOGGER SELECTION - drops to its own row on smaller screens */}
+      <div className="order-last w-full xl:order-none xl:w-auto">{children}</div>
       {/* RIGHT SIDE */}
       <div className="ml-auto flex items-center gap-4">
         <SessionMonitor />

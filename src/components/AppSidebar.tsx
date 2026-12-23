@@ -113,15 +113,18 @@ const AppSidebar = () => {
         <SidebarHeader className="py-4">
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton asChild size="lg">
                 <Link href="/dashboard">
                   <Image
-                    src="/globe.svg"
-                    alt="Dataflow Logo"
-                    width={20}
-                    height={20}
+                    src="/odyssey-mark.svg"
+                    alt="Odyssey Logo"
+                    width={32}
+                    height={32}
                   />
-                  <span>Dataflow Systems Ltd</span>
+                  <span className="grid leading-tight">
+                    <span className="text-base font-semibold text-white">Xpert</span>
+                    <span className="truncate text-xs">Dataflow Systems Ltd</span>
+                  </span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
