@@ -1,5 +1,5 @@
 import { auth } from "@/auth";
-import { signOut } from "next-auth/react";
+import { redirect } from "next/navigation";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL!;
 
@@ -38,11 +38,10 @@ export async function serverFetch<T>(
 
   //console.log("#### RESPONSE", response);
 
-  if (response.status === 401) {
-    // Session has expired
-    // Return something to display a message saying the session has expired. 
-    alert("Your session has expired. Please logout and sign in again.");
-    signOut();
+  // Session has expired, so send the user to sign in again.
+  // A supplied token means the user is part way through signing in, so let that show as an error.
+  if (response.status === 401 && !suppliedIdToken) {
+    redirect("/login");
   }
 
   if (!response.ok) {
