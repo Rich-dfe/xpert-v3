@@ -10,6 +10,10 @@ import {
   RotateCcw,
   CalendarClock,
 } from "lucide-react";
+import { Progress } from "./ui/progress";
+
+// Battery percentages below this are shown as low.
+const LOW_BATTERY_PERCENTAGE = 20;
 
 export default function LatestLoggerInfo() {
   //////////////////////////////////////////////////////////////////////////////
@@ -54,13 +58,16 @@ const {
 
   const calculatedBatteryPercentage =
   batteryVoltage != null
-    ? Math.min((batteryVoltage / 1000 - 2) * 100, 100)
+    ? Math.max(Math.min((batteryVoltage / 1000 - 2) * 100, 100), 0)
     : null;
 
 const batteryPercentage =
   calculatedBatteryPercentage != null
     ? Math.floor(calculatedBatteryPercentage * 100) / 100
-    : "";
+    : null;
+
+  const isBatteryLow =
+    batteryPercentage != null && batteryPercentage < LOW_BATTERY_PERCENTAGE;
 
   const batteryRemainingLife = batteryStatus?.data2;
 
@@ -88,12 +95,27 @@ const batteryPercentage =
           </h3>
 
           <ul className="space-y-3 text-sm">
-            <li className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2 text-muted-foreground">
-                <BatteryMediumIcon className="h-4 w-4 shrink-0" />
-                Battery Capacity
-              </span>
-              <span className="font-medium">{batteryPercentage}%</span>
+            <li className="space-y-2">
+              <div className="flex items-center justify-between gap-4">
+                <span className="flex items-center gap-2 text-muted-foreground">
+                  <BatteryMediumIcon className="h-4 w-4 shrink-0" />
+                  Battery Capacity
+                </span>
+                <span
+                  className={`font-medium whitespace-nowrap ${isBatteryLow ? "text-destructive" : ""}`}
+                >
+                  {batteryPercentage != null
+                    ? `${isBatteryLow ? "Low - " : ""}${batteryPercentage}%`
+                    : ""}
+                </span>
+              </div>
+              {batteryPercentage != null && (
+                <Progress
+                  value={batteryPercentage}
+                  aria-label="Battery capacity"
+                  indicatorClassName={isBatteryLow ? "bg-destructive" : ""}
+                />
+              )}
             </li>
 
             <li className="flex items-center justify-between gap-4">
