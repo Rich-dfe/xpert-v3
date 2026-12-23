@@ -4,13 +4,13 @@ import { forwardRef } from "react";
 export const DropdownBox = forwardRef<HTMLSelectElement,DropdownProps>(
 ({label,options,placeholder,error,...props},ref) =>{
     return(
-        <div className="flex flex-col gap-1 w-full max-w-84 px-5 py-1">
-            <label className="text-sm font-medium text-gray-100">{label}</label>
+        <label className="flex flex-col gap-1 w-full md:w-40">
+            <span className="text-xs text-muted-foreground">{label}</span>
 
             <select
                 ref={ref}
                 {...props}
-                className="border rounded p-1 bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="h-8 w-full truncate rounded-lg border border-input bg-card px-2 text-sm text-card-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                     {/* <option value="" disabled>{placeholder ?? "Select an option"}</option> */}
                     <option value="">Select an option</option>
@@ -21,8 +21,8 @@ export const DropdownBox = forwardRef<HTMLSelectElement,DropdownProps>(
                     ))}
             </select>
 
-            {error && <span className="text-red-300">{error}</span>}
-        </div>
+            {error && <span className="text-destructive">{error}</span>}
+        </label>
         )
     }
 )

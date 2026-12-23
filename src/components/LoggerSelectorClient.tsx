@@ -1,35 +1,7 @@
 "use client";
 
-import {
-  Settings,
-  Home,
-  ChartSpline,
-  UserRoundArrowLeft,
-  HatGlasses,
-  HardDriveDownload,
-  CircleQuestionMark,
-  ShieldCog,
-  Blend,
-  SlidersVertical,
-  Stethoscope,
-} from "lucide-react";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-} from "@/components/ui/sidebar";
 import { DropdownBox } from "./DropdownBox";
-import Image from "next/image";
-import Link from "next/link";
 import type { Session } from "next-auth";
-import { isSuper } from "@/lib/helpers";
 import { Customer } from "@/types/customer";
 import { useUsersByCustomer } from "@/hooks/useUser";
 import { useListGroupsByUser } from "@/hooks/useGroup";
@@ -39,75 +11,13 @@ import {
 } from "@/hooks/useLogger";
 import { isSuperOrAdmin } from "@/lib/helpers";
 import { useApplicationContext } from "@/context/ApplicationContext";
-import SessionMonitor from "./SessionMonitor";
 
-//Menu items
-const items = [
-  {
-    title: "Home",
-    url: "/dashboard",
-    icon: Home,
-  },
-  {
-    title: "Config",
-    url: "/dashboard/loggers/settings/config",
-    icon: Settings,
-  },
-  {
-    title: "Calibration",
-    url: "/dashboard/loggers/settings/calibration",
-    icon: SlidersVertical,
-  },
-  {
-    title: "Charts",
-    url: "/dashboard/loggers/data/charts",
-    icon: ChartSpline,
-  },
-  {
-    title: "Diagnostics",
-    url: "/dashboard/loggers/data/diagnostics",
-    icon: Stethoscope,
-  },
-  {
-    title: "Groups",
-    url: "/dashboard/loggers/manage/groups",
-    icon: Blend,
-  },
-  {
-    title: "Licenses",
-    url: "/dashboard/loggers/manage/licenses",
-    icon: ShieldCog,
-  },
-  {
-    title: "Audit",
-    url: "/dashboard/loggers/data/audit",
-    icon: HatGlasses,
-  },
-  {
-    title: "Help",
-    url: "/dashboard/loggers/admin/help",
-    icon: CircleQuestionMark,
-  },
-  {
-    title: "Accounts",
-    url: "/dashboard/loggers/manage/accounts",
-    icon: UserRoundArrowLeft,
-  },
-  {
-    title: "Server Settings",
-    url: "/dashboard/loggers/settings/server",
-    icon: HardDriveDownload,
-  },
-];
-
-//------------------------------------------------------
-
-interface SidebarClientProps {
+interface LoggerSelectorClientProps {
   user: Session["user"];
   customers: Customer[];
 }
 
-const SidebarClient = ({ user, customers }: SidebarClientProps) => {
+const LoggerSelectorClient = ({ user, customers }: LoggerSelectorClientProps) => {
   //The customerid can be from the customer drop down menu.
   //THIS NEEDS TO BE DEPENDENT ON THE USER ROLE
   const {
@@ -119,7 +29,6 @@ const SidebarClient = ({ user, customers }: SidebarClientProps) => {
     setSelectedGroupId,
     selectedLoggerId,
     setSelectedLoggerId,
-    selectedLoggerUid,
     setSelectedLoggerUid,
     setLoggerTypeId,
     setLatitude,
@@ -257,82 +166,38 @@ const SidebarClient = ({ user, customers }: SidebarClientProps) => {
       }));
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-green-500">
-      <SidebarHeader className="py-4">
-        <SidebarMenu>
-          <SidebarMenuButton asChild>
-            <Link href="/">
-              <Image
-                src="/globe.svg"
-                alt="Dataflow Logo"
-                width={20}
-                height={20}
-              />
-              <span>Dataflow Systems Ltd</span>
-            </Link>
-          </SidebarMenuButton>
-          <SessionMonitor />
-          {
-            <span>
-              {selectedCustomerId} - {selectedUserId} - {selectedGroupId} -{" "}
-              {selectedLoggerId} - {selectedLoggerUid}
-            </span>
-          }
-        </SidebarMenu>
-      </SidebarHeader>
-
-      <SidebarContent>
-        {/* Only show the customers and users select menus if the user is an admin or super user */}
-        {isSuperOrAdmin(user) && (
-          <DropdownBox
-            label="Customers"
-            options={customerOptions}
-            onChange={handleCustomerChange}
-            placeholder="Select Customer"
-          />
-        )}
-        {isSuperOrAdmin(user) && (
-          <DropdownBox
-            label={isUsersLoading ? "Loading..." : "Users"}
-            options={userOptions}
-            onChange={handleUserChange}
-            placeholder="Select User"
-          />
-        )}
+    <div className="grid grid-cols-2 gap-3 md:flex md:flex-wrap">
+      {/* Only show the customers and users select menus if the user is an admin or super user */}
+      {isSuperOrAdmin(user) && (
         <DropdownBox
-          label={isGroupsLoading ? "Loading..." : "Groups"}
-          options={groupOptions}
-          onChange={handleGroupChange}
-          placeholder="Select Group"
+          label="Customers"
+          options={customerOptions}
+          value={selectedCustomerId}
+          onChange={handleCustomerChange}
         />
+      )}
+      {isSuperOrAdmin(user) && (
         <DropdownBox
-          label={isLoggersLoading ? "Loading..." : "Loggers"}
-          options={loggerOptions}
-          onChange={handleLoggerChange}
-          placeholder="Select Logger"
+          label={isUsersLoading ? "Loading..." : "Users"}
+          options={userOptions}
+          value={selectedUserId}
+          onChange={handleUserChange}
         />
-
-        <SidebarGroup />
-        <SidebarGroupLabel>My Loggers</SidebarGroupLabel>
-        <SidebarGroupContent>
-          <SidebarMenu>
-            {items.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton asChild>
-                  <Link href={item.url}>
-                    <item.icon />
-                    <span>{item.title}</span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroupContent>
-        <SidebarGroup />
-      </SidebarContent>
-      <SidebarFooter />
-    </Sidebar>
+      )}
+      <DropdownBox
+        label={isGroupsLoading ? "Loading..." : "Groups"}
+        options={groupOptions}
+        value={selectedGroupId}
+        onChange={handleGroupChange}
+      />
+      <DropdownBox
+        label={isLoggersLoading ? "Loading..." : "Loggers"}
+        options={loggerOptions}
+        value={selectedLoggerId}
+        onChange={handleLoggerChange}
+      />
+    </div>
   );
 };
 
-export default SidebarClient;
+export default LoggerSelectorClient;

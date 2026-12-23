@@ -1,8 +1,7 @@
 "use client";
 
 import { LogOut, Moon, Settings, User, Sun } from "lucide-react";
-import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,17 +16,24 @@ import { useTheme } from "next-themes";
 import { SidebarTrigger } from "./ui/sidebar";
 import { CurrentUser } from "@/types/user";
 import { logout } from "@/app/actions/auth";
+import SessionMonitor from "./SessionMonitor";
 
-const Navbar = ({ user }: CurrentUser) => {
+interface NavbarProps extends CurrentUser {
+  children?: React.ReactNode;
+}
+
+const Navbar = ({ user, children }: NavbarProps) => {
   const { setTheme } = useTheme();
 
   return (
-    <nav className="p-4 flex items-center justify-between border-b border-green-500">
+    <nav className="px-4 py-3 flex flex-wrap items-center gap-4 border-b bg-card">
       {/* LEFT SIDE */}
       <SidebarTrigger />
+      {/* LOGGER SELECTION - drops to its own row on small screens */}
+      <div className="order-last w-full lg:order-none lg:w-auto">{children}</div>
       {/* RIGHT SIDE */}
-      <div className="flex items-center gap-4">
-        <Link href={"/"}>Xpert Dashboard</Link>
+      <div className="ml-auto flex items-center gap-4">
+        <SessionMonitor />
         {/* THEME MENU */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -53,7 +59,6 @@ const Navbar = ({ user }: CurrentUser) => {
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Avatar>
-              <AvatarImage src="https://github.com/shadcn.png" />
               <AvatarFallback>
                 {user.email?.charAt(0).toUpperCase()}
               </AvatarFallback>

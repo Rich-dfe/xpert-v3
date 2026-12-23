@@ -2,6 +2,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import AppSidebar from "@/components/AppSidebar";
+import LoggerSelector from "@/components/LoggerSelector";
 import Navbar from "@/components/Navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
@@ -27,11 +28,13 @@ export default async function DashboardLayout({
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
-      <AppSidebar user={user}/>
+      <AppSidebar />
 
-      <main className="w-full">
-        <Navbar user={user}/>
-        <div className="px-4">
+      <main className="w-full min-w-0">
+        <Navbar user={user}>
+          <LoggerSelector user={user}/>
+        </Navbar>
+        <div className="p-4">
           {children}
         </div>
       </main>

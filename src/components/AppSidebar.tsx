@@ -1,32 +1,161 @@
-import { auth } from "@/auth";
-import { customerService } from "@/service/api/customerService";
-import SidebarClient from "./SidebarClient";
-import { isSuperOrAdmin } from "@/lib/helpers";
-import { Customer } from "@/types/customer";
-import { Session } from "next-auth";
+"use client";
 
-interface AppSidebarProps {
-  user: Session["user"];
-}
+import {
+  Settings,
+  Home,
+  ChartSpline,
+  UserRoundArrowLeft,
+  HatGlasses,
+  HardDriveDownload,
+  CircleQuestionMark,
+  ShieldCog,
+  Blend,
+  SlidersVertical,
+  Stethoscope,
+} from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
-export default async function AppSidebar({user}:AppSidebarProps) {
+//Menu items
+const menuGroups = [
+  {
+    label: "Monitor",
+    items: [
+      {
+        title: "Home",
+        url: "/dashboard",
+        icon: Home,
+      },
+      {
+        title: "Charts",
+        url: "/dashboard/loggers/data/charts",
+        icon: ChartSpline,
+      },
+      {
+        title: "Diagnostics",
+        url: "/dashboard/loggers/data/diagnostics",
+        icon: Stethoscope,
+      },
+      {
+        title: "Audit",
+        url: "/dashboard/loggers/data/audit",
+        icon: HatGlasses,
+      },
+    ],
+  },
+  {
+    label: "Configure",
+    items: [
+      {
+        title: "Config",
+        url: "/dashboard/loggers/settings/config",
+        icon: Settings,
+      },
+      {
+        title: "Calibration",
+        url: "/dashboard/loggers/settings/calibration",
+        icon: SlidersVertical,
+      },
+      {
+        title: "Server Settings",
+        url: "/dashboard/loggers/settings/server",
+        icon: HardDriveDownload,
+      },
+    ],
+  },
+  {
+    label: "Manage",
+    items: [
+      {
+        title: "Groups",
+        url: "/dashboard/loggers/manage/groups",
+        icon: Blend,
+      },
+      {
+        title: "Licenses",
+        url: "/dashboard/loggers/manage/licenses",
+        icon: ShieldCog,
+      },
+      {
+        title: "Accounts",
+        url: "/dashboard/loggers/manage/accounts",
+        icon: UserRoundArrowLeft,
+      },
+      {
+        title: "Help",
+        url: "/dashboard/loggers/admin/help",
+        icon: CircleQuestionMark,
+      },
+    ],
+  },
+];
 
-  if (!user) {
-    return null;
-  }
+const AppSidebar = () => {
+  const pathname = usePathname();
 
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  // If user is an admin this means the user is a reseller so we need to return only their customers.
-  // If the user is a super-user we return all customers.
-  // NOTE: This decision is made on the lambda api using the role in the JWT to determine which customers to retuen 
-  /////////////////////////////////////////////////////////////////////////////////////////////
-  let customers: Customer[] = [];
-  // if (isAdmin(session.user)) {
-  //   customers = await customerService.server.listAdminCustomers(session.user.id);
-  // } else {
-  if (isSuperOrAdmin(user)) {
-  customers = await customerService.server.list();
-  }
-  // }
-  return <SidebarClient user={user!} customers={customers} />;
-}
+  return (
+    // The tooltips show the page names when the sidebar is collapsed to icons
+    <TooltipProvider>
+      <Sidebar collapsible="icon">
+        <SidebarHeader className="py-4">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild>
+                <Link href="/dashboard">
+                  <Image
+                    src="/globe.svg"
+                    alt="Dataflow Logo"
+                    width={20}
+                    height={20}
+                  />
+                  <span>Dataflow Systems Ltd</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarHeader>
+
+        <SidebarContent>
+          {menuGroups.map((group) => (
+            <SidebarGroup key={group.label}>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {group.items.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={pathname === item.url}
+                        tooltip={item.title}
+                      >
+                        <Link href={item.url}>
+                          <item.icon />
+                          <span>{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+      </Sidebar>
+    </TooltipProvider>
+  );
+};
+
+export default AppSidebar;
